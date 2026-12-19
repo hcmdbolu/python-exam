@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Study Guide: File Handling &amp; Persistent Data (Files + JSON)</title>
+  <style>
+    :root {
+      --primary: #1f4e79;
+      --secondary: #2e75b6;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #24292f;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --code-bg: #1e242b;
+      --code-text: #e6edf3;
+      --callout-bg: #edf4fb;
+      --warn-bg: #fff8e6;
+      --warn-border: #d97706;
+      --success-bg: #ecfdf5;
+      --success-border: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      padding: 40px 35px;
+    }
+
+    header .kicker {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.85;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      opacity: 0.92;
+      max-width: 720px;
+    }
+
+    nav.toc {
+      background: #f8fafc;
+      padding: 18px 35px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav.toc strong {
+      display: block;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    nav.toc ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+    }
+
+    nav.toc a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    nav.toc a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 35px;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-top: 34px;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+    }
+
+    h3 {
+      color: var(--secondary);
+      font-size: 1.18rem;
+      margin-top: 22px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      background: #eef2f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      color: #c7254e;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 12px 0 18px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      border-left: 4px solid var(--secondary);
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .callout {
+      background: var(--callout-bg);
+      border-left: 5px solid var(--secondary);
+      padding: 14px 18px;
+      border-radius: 4px;
+      margin: 16px 0 20px;
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+    }
+
+    .callout.success {
+      background: var(--success-bg);
+      border-left-color: var(--success-border);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .callout.warn strong {
+      color: #92400e;
+    }
+
+    .callout.success strong {
+      color: #065f46;
+    }
+
+    .btn-toggle {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-toggle:hover {
+      background: var(--secondary);
+    }
+
+    .solution-box {
+      display: none;
+    }
+
+    .solution-box.open {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      header, main, nav.toc { padding: 20px; }
+      header h1 { font-size: 1.55rem; }
+      table { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="kicker">Python Programming Study Guide</div>
+      <h1>File Handling &amp; Persistent Data</h1>
+      <p>A complete beginner-friendly guide to reading and writing text files, managing file modes safely with <code>with</code>, saving structured data with <strong>JSON</strong>, avoiding common errors, and practicing with a real project.</p>
+    </header>
+
+    <nav class="toc">
+      <strong>Quick Navigation</strong>
+      <ul>
+        <li><a href="#why">1. Why Files Matter</a></li>
+        <li><a href="#modes">2. File Modes</a></li>
+        <li><a href="#with">3. The <code>with</code> Statement</a></li>
+        <li><a href="#write-read">4. Writing, Appending &amp; Reading</a></li>
+        <li><a href="#json">5. Saving Data with JSON</a></li>
+        <li><a href="#errors">6. Safe Checks &amp; Mistakes</a></li>
+        <li><a href="#exercise">7. Practice Exercise</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section id="why">
+        <h2>1. Why Do We Need File Handling?</h2>
+        <p>When a normal Python program runs, variables, lists, and dictionaries live inside the computer's temporary memory (<strong>RAM</strong>). The moment the program finishes or the terminal closes, all of that data vanishes.</p>
+        <p><strong>Persistent data</strong> means storing information on a hard drive or SSD inside a file (such as <code>.txt</code>, <code>.csv</code>, or <code>.json</code>) so that the data is still there the next time the program starts.</p>
+
+        <div class="callout">
+          <strong>Real-World Analogy</strong>
+          Think of RAM like writing math on a classroom whiteboard—it gets wiped clean at the end of the lesson. File handling is like writing your notes in a notebook and closing the cover so you can read them again tomorrow.
+        </div>
+      </section>
+
+      <section id="modes">
+        <h2>2. File Modes in Python</h2>
+        <p>Whenever you open a file using Python's built-in <code>open(filename, mode)</code> function, you tell Python <em>what you intend to do</em> with that file by passing a mode string:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Name</th>
+              <th>What It Does</th>
+              <th>If File Doesn't Exist</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>"r"</code></td>
+              <td>Read (default)</td>
+              <td>Opens the file for reading only. You cannot modify it.</td>
+              <td>Raises <code>FileNotFoundError</code></td>
+            </tr>
+            <tr>
+              <td><code>"w"</code></td>
+              <td>Write</td>
+              <td><strong>Overwrites</strong> the entire file if it already exists.</td>
+              <td>Creates a brand-new file</td>
+            </tr>
+            <tr>
+              <td><code>"a"</code></td>
+              <td>Append</td>
+              <td>Adds new data to the <strong>end</strong> of the file without erasing old content.</td>
+              <td>Creates a brand-new file</td>
+            </tr>
+            <tr>
+              <td><code>"x"</code></td>
+              <td>Exclusive Create</td>
+              <td>Creates a new file strictly for writing.</td>
+              <td>Raises <code>FileExistsError</code> if it exists</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout warn">
+          <strong>Watch Out for <code>"w"</code> Mode!</strong>
+          Opening an existing file in <code>"w"</code> mode immediately erases everything inside it—even before you write a single line. Use <code>"a"</code> (append) whenever you want to keep previous records.
+        </div>
+      </section>
+
+      <section id="with">
+        <h2>3. The Safe Way: Using the <code>with</code> Statement</h2>
+        <p>In older tutorials, you might see <code>file = open("notes.txt", "r")</code> followed by <code>file.close()</code>. If an error happens before <code>file.close()</code> runs, the file stays locked open in memory and data can be lost or corrupted.</p>
+        <p>Modern Python uses a <strong>context manager</strong> (<code>with open(...) as file:</code>), which automatically closes the file as soon as the indented block finishes—even if an error occurs.</p>
+
+<pre><code># Recommended: Python automatically closes the file when done
+with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Hello, persistent world!\n")
+
+# Outside the 'with' block, the file is already safely closed.</code></pre>
+      </section>
+
+      <section id="write-read">
+        <h2>4. Writing, Appending &amp; Reading Text Files</h2>
+
+        <h3>A. Writing New Lines (<code>"w"</code>)</h3>
+        <p>Note that <code>file.write()</code> does <strong>not</strong> automatically add a new line at the end. Include <code>\n</code> (newline character) whenever you want the next piece of text on a new line.</p>
+
+<pre><code>with open("students.txt", "w", encoding="utf-8") as file:
+    file.write("Ada\n")
+    file.write("Chinedu\n")
+    file.write("Zainab\n")</code></pre>
+
+        <h3>B. Appending to an Existing File (<code>"a"</code>)</h3>
+<pre><code>with open("students.txt", "a", encoding="utf-8") as file:
+    file.write("Tunde\n")  # Added safely below Zainab</code></pre>
+
+        <h3>C. Reading a File Back (<code>"r"</code>)</h3>
+        <p>Python gives you three common ways to read a text file depending on what you need:</p>
+
+<pre><code># Method 1: Read the ENTIRE file as one big string
+with open("students.txt", "r", encoding="utf-8") as file:
+    content = file.read()
+    print(content)
+
+# Method 2: Loop line by line (best for large files)
+with open("students.txt", "r", encoding="utf-8") as file:
+    for line in file:
+        # .strip() removes the invisible '\n' newline at the end
+        print("Student:", line.strip())
+
+# Method 3: Read all lines straight into a clean Python list
+with open("students.txt", "r", encoding="utf-8") as file:
+    student_list = [line.strip() for line in file]
+    print(student_list)  # ['Ada', 'Chinedu', 'Zainab', 'Tunde']</code></pre>
+      </section>
+
+      <section id="json">
+        <h2>5. Saving Dictionaries &amp; Lists with JSON</h2>
+        <p>Plain <code>.txt</code> files only store raw strings. If you try to save a Python dictionary or list directly into a text file, reading it back as a real dictionary later is messy and error-prone.</p>
+        <p><strong>JSON</strong> (JavaScript Object Notation) is a lightweight, human-readable text format built directly into Python via <code>import json</code>. It lets you save and reload nested dictionaries, lists, numbers, booleans, and strings cleanly.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>JSON Function</th>
+              <th>Direction</th>
+              <th>What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>json.dump(data, file, indent=4)</code></td>
+              <td>Python &rarr; File</td>
+              <td>Saves a Python list or dictionary into a <code>.json</code> file. (<code>indent=4</code> formats it neatly.)</td>
+            </tr>
+            <tr>
+              <td><code>json.load(file)</code></td>
+              <td>File &rarr; Python</td>
+              <td>Reads a <code>.json</code> file and converts it back into a real Python dictionary or list.</td>
+            </tr>
+          </tbody>
+        </table>
+
+<pre><code>import json
+
+# Sample Python dictionary
+student_data = {
+    "name": "Ada",
+    "year": 10,
+    "scores": [88, 92, 79],
+    "passed": True
+}
+
+# 1. SAVE dictionary to a JSON file
+with open("student.json", "w", encoding="utf-8") as file:
+    json.dump(student_data, file, indent=4)
+
+# 2. LOAD dictionary back from the JSON file
+with open("student.json", "r", encoding="utf-8") as file:
+    loaded_data = json.load(file)
+
+print(loaded_data["name"])    # Output: Ada
+print(loaded_data["scores"])  # Output: [88, 92, 79] (a real Python list!)</code></pre>
+      </section>
+
+      <section id="errors">
+        <h2>6. Checking If a File Exists &amp; Common Mistakes</h2>
+        <p>Before reading a file, always protect your program against missing files using either <code>os.path.exists()</code> or a <code>try / except FileNotFoundError</code> block:</p>
+
+<pre><code>import os
+
+filename = "highscores.txt"
+
+if os.path.exists(filename):
+    with open(filename, "r", encoding="utf-8") as file:
+        print(file.read())
+else:
+    print("No saved file yet. Starting fresh!")</code></pre>
+
+        <h3>Top 4 Beginner Mistakes</h3>
+        <ol>
+          <li><strong>Forgetting <code>\n</code> when writing:</strong> Calling <code>file.write("Ada")</code> then <code>file.write("Tunde")</code> writes <code>AdaTunde</code> on one line. Always add <code>\n</code>.</li>
+          <li><strong>Forgetting <code>.strip()</code> when reading:</strong> Every line read from a file ends with <code>\n</code>, which causes extra blank lines when printed or failed comparisons like <code>"Ada\n" == "Ada"</code>.</li>
+          <li><strong>Trying to write numbers directly:</strong> <code>file.write(100)</code> raises a <code>TypeError</code>. Convert numbers to strings first: <code>file.write(str(100))</code>.</li>
+          <li><strong>Using <code>"w"</code> instead of <code>"a"</code>:</strong> Accidentally wiping out previous saved data when you only meant to add a new line.</li>
+        </ol>
+      </section>
+
+      <section id="exercise">
+        <h2>7. Practice Exercise: Persistent Task Tracker</h2>
+        <p>Build a small Python script that saves a list of tasks permanently to <code>tasks.json</code>:</p>
+        <ol>
+          <li>Write a function <code>load_tasks()</code> that returns an empty list <code>[]</code> if <code>tasks.json</code> does not exist yet, or loads and returns the saved list using <code>json.load()</code>.</li>
+          <li>Write a function <code>save_tasks(tasks)</code> that saves the updated list to <code>tasks.json</code> using <code>json.dump(..., indent=4)</code>.</li>
+          <li>In your main program, display all currently saved tasks, ask the user if they want to add a new task, append it, save it to disk, and confirm.</li>
+          <li><strong>Test persistence:</strong> Stop the program, run it a second time, and verify that your earlier task is still there!</li>
+        </ol>
+
+        <button class="btn-toggle" type="button" onclick="toggleSolution()">Show / Hide Reference Solution</button>
+
+        <div id="solution" class="solution-box">
+          <div class="callout success">
+            <strong>Reference Solution (<code>task_tracker.py</code>)</strong>
+            Compare your code with this working solution once you have tried it yourself.
+          </div>
+<pre><code>import json
+import os
+
+FILENAME = "tasks.json"
+
+
+def load_tasks():
+    if not os.path.exists(FILENAME):
+        return []
+    with open(FILENAME, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save_tasks(tasks):
+    with open(FILENAME, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, indent=4)
+
+
+def main():
+    tasks = load_tasks()
+
+    print("\n--- SAVED TASKS ---")
+    if not tasks:
+        print("No tasks saved yet.")
+    else:
+        for i, task in enumerate(tasks, start=1):
+            print(f"{i}. {task}")
+
+    new_task = input("\nEnter a new task (or press Enter to quit): ").strip()
+    if new_task:
+        tasks.append(new_task)
+        save_tasks(tasks)
+        print(f"Saved '{new_task}' to {FILENAME}!")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Python Programming Fundamentals &bull; File Handling &amp; JSON Study Guide
+    </footer>
+  </div>
+
+  <script>
+    function toggleSolution() {
+      const box = document.getElementById("solution");
+      box.classList.toggle("open");
+    }
+  </script>
+</body>
+</html>
